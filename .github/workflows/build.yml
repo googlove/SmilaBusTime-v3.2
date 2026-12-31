@@ -1,22 +1,44 @@
-name: Import verified SmilaBusTime sources
+name: Build Android APK
+
 on:
+  pull_request:
   push:
-    branches: [main]
-    paths: ['.github/workflows/build.yml']
+    branches: [ "main", "master" ]
+  workflow_dispatch: # Дозволяє запускати збірку вручну кнопкою
+
 permissions:
-  contents: write
+  contents: read
+
 jobs:
-  import:
-    if: github.repository == 'googlove/SmilaBusTime-v3.2' && github.actor == 'googlove'
+  build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - run: |
-          echo '012ed5a632e5d5d7de818524ac2758cec227a4438511d63d419f3df79bc18fed  SmilaBusTime-v3.2.zip' | sha256sum -c -
-          unzip -oq SmilaBusTime-v3.2.zip -x '.github/*'
+      - name: Завантаження коду
+        uses: actions/checkout@v4
+
+      - name: Налаштування Java (JDK 21)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Перевірка календаря, пересадок і сервера
+        run: |
+          python3 qa/check.py
+          python3 qa/service_check.py
+      - name: Підготовка Android SDK
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
           chmod +x gradlew
-          git rm SmilaBusTime-v3.2.zip
-          git add .
-          test "$(git ls-files | wc -l)" = 131
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Import Android app, timetables, service and tests for v3.2'
-          git push origin HEAD:main
+
+      - name: Збірка Debug APK
+        run: ./gradlew :app:assembleDebug --stacktrace
+
+      - name: Збереження APK як артефакту
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
