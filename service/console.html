@@ -1,0 +1,26 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmilaBusTime · Диспетчер</title>
+<style>body{max-width:640px;margin:auto;background:#edf6ff;color:#12304c;font:16px system-ui;padding:18px}section{margin:12px 0;background:white;border-radius:22px;padding:18px}input,button,select{box-sizing:border-box;padding:12px;border:1px solid #a9c6dc;border-radius:12px;font:inherit;margin:4px 0;max-width:100%}input{width:100%}button{background:#065cc7;color:white;cursor:pointer}h2{font-size:18px;margin-top:0}output{display:block;position:sticky;top:0;background:#00366a;color:white;padding:12px;border-radius:12px}</style>
+<h1>SmilaBusTime</h1><output id="msg">Диспетчер і водій</output>
+<section>Маршрут <select id="bus"></select><input id="token" type="password" placeholder="Ключ адміністратора або водія" autocomplete="off"></section>
+<section><h2>Сповіщення</h2><input id="text" placeholder="Що змінилося?" maxlength="300">Чинне годин<input type="number" id="hours" value="24" min="1" max="720"><button onclick="send('alert')">Опублікувати</button></section>
+<section><h2>Зміни графіка</h2><input id="date" type="date"><input id="time" type="time"><input id="direction" placeholder="Точна назва напрямку"><p>Порожній час або напрямок означає всі рейси відповідної групи. Вкажіть час із початкової зупинки.</p><select id="action"><option value="cancel">Скасувати</option><option value="reset">Повернути звичайний графік</option><option value="add">Дозволити наявний рейс</option></select><button onclick="send('exception')">Застосувати</button></section>
+<section><h2>Координати зупинки</h2><input id="name" placeholder="Назва з бази"><input id="lat" placeholder="Широта"><input id="lon" placeholder="Довгота"><button onclick="send('point')">Зберегти точку</button></section>
+<section><h2>Водій · передача GPS</h2>Під час рейсу координати доступні всім пасажирам. Увімкніть лише на службовому транспорті з дозволу перевізника. Вкладка має залишатися активною.<input id="route" placeholder="Напрямок рейсу"><button onclick="start()">Почати рейс</button> <button onclick="finish()">Завершити</button></section>
+<script>
+const el=id=>document.getElementById(id), show=t=>el('msg').textContent=t;
+fetch('/feed').then(r=>r.json()).then(d=>d.routes.forEach(b=>el('bus').add(new Option('№'+b.number,b.number))))
+async function send(path,extra={}){
+ const fields={alert:['text','hours'],point:['name','lat','lon'],exception:['date','time','direction','action'],gps:[]};
+ const body={bus:el('bus').value,...extra};for(let k of fields[path])body[k]=el(k).value;
+ try{let r=await fetch('/'+path,{method:'POST',headers:{Authorization:'Bearer '+el('token').value,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ show(r.ok?'Прийнято · '+new Date().toLocaleTimeString():'Помилка '+r.status+' · перевірте ключ і дані')}catch{show('Немає зв’язку')}
+}
+let watch=null,last=0;
+function start(){
+ if(watch!==null||!el('route').value||!el('token').value)return show('Перевірте напрямок, ключ і стан рейсу');
+ el('bus').disabled=true;
+ watch=navigator.geolocation.watchPosition(p=>{if(Date.now()-last>10000){last=Date.now();send('gps',{lat:p.coords.latitude,lon:p.coords.longitude,direction:el('route').value})}},()=>show('GPS недоступний'),{enableHighAccuracy:true})
+}
+function finish(){if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;send('gps',{stop:true});el('bus').disabled=false}}
+</script></html>

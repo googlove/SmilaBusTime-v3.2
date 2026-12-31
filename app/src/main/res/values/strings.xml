@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SmilaBusTime</string>
+    <string name="tab_routes">Маршрути</string>
+    <string name="tab_board">Табло</string>
+    <string name="tab_planner">Поїздка</string>
+    <string name="tab_info">Інфо</string>
+    <string name="search_hint">Номер (3, 302) або зупинка…</string>
+    <string name="widget_name">SmilaBusTime — Найближчий рейс</string>
+    <string name="widget_description">Показує найближчі автобуси з вашої зупинки або обраних маршрутів Сміли</string>
+</resources>
