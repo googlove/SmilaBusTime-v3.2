@@ -44,3 +44,17 @@ for b in buses:
    assert "Плоске" not in [p[0] for p in atlas["32s"][index]["stops"]]
    assert atlas["32s"][index]["line"]!=shape["line"]
 print("28 map pairs, stop order, both #32 variants OK")
+
+# Sahaidachnoho -> centre, then check the reverse trip and the actual line.
+four=next(b for b in buses if b["number"]=="4")
+for i,key in enumerate(("forward","backward")):
+    stops=four["directionRoutes"][key]["stops"]
+    names=[s["name"] for s in stops]
+    if i==0:names.reverse()
+    sequence=["Ст. Т. Шевченка","Делікат Шевченка","Павлова","ТЦентр","Сільгосптехніка","Технікум","ЦЕНТР","АС-2"]
+    assert [n for n in names if n in sequence]==sequence
+    assert not any("Локомотив" in n or n in ("АТБ","Коледж","Переїзд") for n in names)
+    line=atlas["4"][i]["line"]
+    assert all(p[1:] in line for p in atlas["4"][i]["stops"])
+    assert min(((x-31.8939)*73000)**2+((y-49.18995)*111200)**2 for x,y in line)>400**2
+print("Route 4: both directions via Shevchenka and Silhosptekhnika OK")
