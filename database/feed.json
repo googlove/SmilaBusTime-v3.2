@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "points": [],
   "alerts": [],
   "exceptions": [],
@@ -232,56 +232,112 @@
               "offsetMin": 0
             },
             {
-              "name": "Магазин",
-              "offsetMin": 2
+              "name": "Магазин (Табір)",
+              "offsetMin": 3
             },
             {
               "name": "БК СЕМЗ",
-              "offsetMin": 4
+              "offsetMin": 5
             },
             {
               "name": "В. Стуса",
-              "offsetMin": 6
+              "offsetMin": 7
             },
             {
               "name": "Соловїна",
               "offsetMin": 8
             },
             {
-              "name": "Вокзал-ст. Т. Шевченка",
+              "name": "Заставова",
               "offsetMin": 10
             },
             {
-              "name": "3-на лікарня",
+              "name": "Н. Яремчука",
               "offsetMin": 12
             },
             {
-              "name": "Б. Хмельницького",
-              "offsetMin": 14
+              "name": "Підгосп",
+              "offsetMin": 15
             },
             {
-              "name": "АТБ",
-              "offsetMin": 16
+              "name": "Лікарня Семашка",
+              "offsetMin": 17
             },
             {
-              "name": "Кармелюка",
-              "offsetMin": 18
+              "name": "Євгенії Єршової",
+              "offsetMin": 19
             },
             {
-              "name": "Коледж",
-              "offsetMin": 20
+              "name": "Микола Зерова",
+              "offsetMin": 21
             },
             {
-              "name": "Делікат Богдана",
-              "offsetMin": 22
-            },
-            {
-              "name": "Переїзд",
+              "name": "Парк",
               "offsetMin": 24
             },
             {
+              "name": "АС-2",
+              "offsetMin": 25
+            },
+            {
+              "name": "ЦЕНТР",
+              "offsetMin": 27
+            },
+            {
+              "name": "Делікат",
+              "offsetMin": 28
+            },
+            {
+              "name": "Фонтан",
+              "offsetMin": 29
+            },
+            {
+              "name": "Будинок юнацтва",
+              "offsetMin": 30
+            },
+            {
+              "name": "Технікум",
+              "offsetMin": 32
+            },
+            {
+              "name": "Школа № 8",
+              "offsetMin": 36
+            },
+            {
+              "name": "Сільгосптехніка",
+              "offsetMin": 38
+            },
+            {
+              "name": "ТЦентр",
+              "offsetMin": 39
+            },
+            {
+              "name": "Павлова",
+              "offsetMin": 41
+            },
+            {
+              "name": "Делікат Шевченка",
+              "offsetMin": 43
+            },
+            {
+              "name": "Ст. Т. Шевченка",
+              "offsetMin": 45
+            },
+            {
+              "name": "3-на лікарня",
+              "offsetMin": 47
+            },
+            {
+              "name": "Міст",
+              "offsetMin": 50
+            },
+            {
+              "name": "Магазин (Сагайдачного)",
+              "offsetMin": 53
+            },
+            {
               "name": "Вул. П. Сагайдачного",
-              "offsetMin": 26
+              "offsetMin": 55
             }
           ]
         },
@@ -301,56 +357,112 @@
               "offsetMin": 0
             },
             {
-              "name": "Переїзд",
+              "name": "Магазин (Сагайдачного)",
               "offsetMin": 2
             },
             {
-              "name": "Делікат Богдана",
-              "offsetMin": 4
-            },
-            {
-              "name": "Коледж",
-              "offsetMin": 6
-            },
-            {
-              "name": "Кармелюка",
-              "offsetMin": 8
-            },
-            {
-              "name": "АТБ",
-              "offsetMin": 10
-            },
-            {
-              "name": "Б. Хмельницького",
-              "offsetMin": 12
+              "name": "Міст",
+              "offsetMin": 5
             },
             {
               "name": "3-на лікарня",
+              "offsetMin": 8
+            },
+            {
+              "name": "Ст. Т. Шевченка",
+              "offsetMin": 10
+            },
+            {
+              "name": "Делікат Шевченка",
+              "offsetMin": 12
+            },
+            {
+              "name": "Павлова",
               "offsetMin": 14
             },
             {
-              "name": "Вокзал-ст. Т. Шевченка",
+              "name": "ТЦентр",
               "offsetMin": 16
             },
             {
+              "name": "Сільгосптехніка",
+              "offsetMin": 17
+            },
+            {
+              "name": "Школа № 8",
+              "offsetMin": 19
+            },
+            {
+              "name": "Технікум",
+              "offsetMin": 23
+            },
+            {
+              "name": "Будинок юнацтва",
+              "offsetMin": 25
+            },
+            {
+              "name": "Фонтан",
+              "offsetMin": 26
+            },
+            {
+              "name": "Делікат",
+              "offsetMin": 27
+            },
+            {
+              "name": "ЦЕНТР",
+              "offsetMin": 28
+            },
+            {
+              "name": "АС-2",
+              "offsetMin": 30
+            },
+            {
+              "name": "Парк",
+              "offsetMin": 31
+            },
+            {
+              "name": "Микола Зерова",
+              "offsetMin": 34
+            },
+            {
+              "name": "Євгенії Єршової",
+              "offsetMin": 36
+            },
+            {
+              "name": "Лікарня Семашка",
+              "offsetMin": 38
+            },
+            {
+              "name": "Підгосп",
+              "offsetMin": 40
+            },
+            {
+              "name": "Н. Яремчука",
+              "offsetMin": 43
+            },
+            {
+              "name": "Заставова",
+              "offsetMin": 45
+            },
+            {
               "name": "Соловїна",
-              "offsetMin": 18
+              "offsetMin": 47
             },
             {
               "name": "В. Стуса",
-              "offsetMin": 20
+              "offsetMin": 48
             },
             {
               "name": "БК СЕМЗ",
-              "offsetMin": 22
+              "offsetMin": 50
             },
             {
-              "name": "Магазин",
-              "offsetMin": 24
+              "name": "Магазин (Табір)",
+              "offsetMin": 52
             },
             {
               "name": "Тимурівець (Табір)",
-              "offsetMin": 26
+              "offsetMin": 55
             }
           ]
         }
