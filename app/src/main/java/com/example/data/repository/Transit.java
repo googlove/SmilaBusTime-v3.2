@@ -51,8 +51,9 @@ public final class Transit {
     public static final class Leg {
         public final String bus,dir,from,to;
         public final int start,end;
+        private final String fromKey,toKey;
         Leg(String b,String n,String f,String t,int s,int e){
-            bus=b;dir=n;from=f;to=t;start=s;end=e;
+            bus=b;dir=n;from=f;to=t;start=s;end=e;fromKey=key(f);toKey=key(t);
         }
     }
     private static final class Line {
@@ -70,6 +71,10 @@ public final class Transit {
     }
     // Round-based earliest arrival search. An additional boarding costs at least 5 min.
     public List<List<Leg>> search(String a,String b,int after,int before,int changes,boolean latest){
+        return search(a,b,after,before,changes,latest,5);
+    }
+    public List<List<Leg>> search(String a,String b,int after,int before,int changes,boolean latest,int minimum){
+        if(minimum<5)throw new IllegalArgumentException("Minimum transfer is five minutes");
         String src=key(a),dst=key(b);
         List<List<Leg>> answers=new ArrayList<>();
         if(src.equals(dst)||src.isEmpty()||dst.isEmpty())return answers;
@@ -79,12 +84,20 @@ public final class Transit {
             Map<String,List<Leg>> next=new HashMap<>();
             for(Line l:lines) for(int i=0;i<l.keys.length;i++){
                 List<Leg> path=prev.get(l.keys[i]);
+                if(round>0){
+                    path=null;
+                    for(List<Leg> candidate:prev.values()){
+                        Leg prevLeg=candidate.get(latest?0:candidate.size()-1);
+                        if(!(latest?prevLeg.fromKey:prevLeg.toKey).equals(l.keys[i]) || prevLeg.bus.equals(l.bus))continue;
+                        if(path==null || (latest?prevLeg.start>path.get(0).start:prevLeg.end<path.get(path.size()-1).end))path=candidate;
+                    }
+                }
                 if(path==null)continue;
                 int limit=latest?before:after;
                 if(round>0){
                     Leg near=path.get(latest?0:path.size()-1);
                     if(near.bus.equals(l.bus))continue;
-                    limit=latest?near.start-5:near.end+5;
+                    limit=latest?near.start-minimum:near.end+minimum;
                 }
                 for(int base:l.times){
                     int here=base+l.offsets[i];
@@ -95,11 +108,16 @@ public final class Transit {
                         if(s<after||e>before||e<=s)continue;
                         String k=l.keys[j];
                         boolean goal=k.equals(latest?src:dst);
-                        List<Leg> old=next.get(k);
+                        if(k.equals(latest?dst:src))continue;
+                        boolean repeats=false;
+                        for(Leg leg:path)if((latest?leg.toKey:leg.fromKey).equals(k))repeats=true;
+                        if(repeats)continue;
+                        String slot=k+"|"+l.bus;
+                        List<Leg> old=next.get(slot);
                         if(!goal && old!=null && (latest?old.get(0).start>=s:old.get(old.size()-1).end<=e))continue;
                         List<Leg> p=new ArrayList<>(path);
                         p.add(latest?0:p.size(),new Leg(l.bus,l.dir,l.names[f],l.names[t],s,e));
-                        if(goal)answers.add(p);else next.put(k,p);
+                        if(goal)answers.add(p);else next.put(slot,p);
                     }
                 }
             }

@@ -426,13 +426,13 @@ class BusRepository(private val context: Context) {
             StopBoardEntry(c.bus,c.dir,c.stop,m?.let(::minToHHMM),m,m?.minus(now),times.drop(1).take(3).map(::minToHHMM),times.size==1,group.size)
         }.sortedBy{it.nextMinutes?:Int.MAX_VALUE}
     }
-    fun paths(from:String,to:String,day:ScheduleDay,after:Int,before:Int,changes:Int,latest:Boolean):List<List<Transit.Leg>> {
+    fun paths(from:String,to:String,day:ScheduleDay,after:Int,before:Int,changes:Int,latest:Boolean,minimum:Int=5):List<List<Transit.Leg>> {
         val engine=Transit()
         for(b in getBusRoutes()) for(d in directions(b)) {
             val times=d.departureTimes.filter{runs(b,d.workDays,it,day,d.name)}.mapNotNull(::parseTimeStr)
             engine.add(b.number,d.name,d.stops.map{it.name}.toTypedArray(),d.stops.map{it.offsetMin}.toIntArray(),times.toIntArray())
         }
-        return engine.search(from,to,after,before,changes,latest)
+        return engine.search(from,to,after,before,changes,latest,minimum)
     }
     // A single departure at each terminus is not proof of the other end's arrival time.
     fun untimed(from:String,to:String,day:ScheduleDay,after:Int):List<Call> {
