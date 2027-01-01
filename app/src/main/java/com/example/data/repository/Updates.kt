@@ -17,9 +17,26 @@ object Updates {
     private fun prefs(c:Context)=c.getSharedPreferences("smilabus_prefs",0)
     fun url(c:Context)=prefs(c).getString("feed",DEFAULT)?:DEFAULT
     @Synchronized fun read(c:Context):JSONObject {
-        return runCatching { JSONObject(String(file(c).readFully(),Charsets.UTF_8)) }.getOrElse {
+        val cached=runCatching { JSONObject(String(file(c).readFully(),Charsets.UTF_8)) }.getOrElse {
             JSONObject().put("version",1).put("routes",JSONArray(c.assets.open("data.json").bufferedReader().use{it.readText()}))
         }
+        // Repair only the known v3.3 stop list. Retain the feed's departures and exceptions.
+        val routes=cached.getJSONArray("routes")
+        for(i in 0 until routes.length()){
+            val bus=routes.getJSONObject(i)
+            if(bus.optString("number")!="4") continue
+            val dirs=bus.optJSONObject("directionRoutes")?:continue
+            val stops=dirs.optJSONObject("forward")?.optJSONArray("stops")?:continue
+            if(stops.length()!=14 || stops.optJSONObject(8)?.optString("name")!="АТБ" ||
+                stops.optJSONObject(12)?.optString("name")!="Переїзд") continue
+            val builtIn=JSONArray(c.assets.open("data.json").bufferedReader().use{it.readText()})
+            val corrected=(0 until builtIn.length()).map{builtIn.getJSONObject(it)}
+                .first{it.getString("number")=="4"}.getJSONObject("directionRoutes")
+            for(key in listOf("forward","backward")){
+                dirs.optJSONObject(key)?.put("stops",corrected.getJSONObject(key).getJSONArray("stops"))
+            }
+        }
+        return cached
     }
     fun http(url:String,post:JSONObject?=null):JSONObject {
         val u=URL(url)
