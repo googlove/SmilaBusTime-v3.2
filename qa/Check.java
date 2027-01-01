@@ -49,6 +49,11 @@ class Check {
   assert e.search("s0","s3",0,100,2,true).size()==1;
   assert e.search("s0","s3",0,99,2,false).isEmpty();
   assert e.search("s0","s3",0,100,1,false).isEmpty();
+  for(boolean latest:new boolean[]{true,false}){
+   assert e.search("s0","s3",0,100,2,latest,5).size()==1;
+   assert e.search("s0","s3",0,100,2,latest,10).isEmpty();
+   assert e.search("s0","s2",0,100,0,latest,5).isEmpty();
+  }
   System.out.println(ids.size()+" routes / 7 days, "+events+" departures OK");
  }
 }

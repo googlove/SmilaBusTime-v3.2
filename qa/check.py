@@ -28,3 +28,19 @@ for bus in buses:
    if bus['number']=='129':
     assert days==([6,7] if 'Вихідні' in route['workDays'] else list(range(1,6)))
 print('Structured calendar and #129 OK')
+
+atlas=json.loads((root/"assets/lines.json").read_text())
+assert len(atlas["near"])>=60
+for b in buses:
+ for index,key in enumerate(("forward","backward")):
+  shape=atlas[b["number"]][index]
+  assert len(shape["line"])>10 and len(shape["stops"])>=2
+  assert all(30<x<33 and 48<y<50 for x,y in shape["line"])
+  assert all(30<x<33 and 48<y<50 for name,x,y in shape["stops"])
+  if b.get("directionRoutes"):
+   assert [s["name"] for s in b["directionRoutes"][key]["stops"]]==[p[0] for p in shape["stops"]]
+  if b["number"]=="32":
+   assert "Плоске" in [p[0] for p in shape["stops"]]
+   assert "Плоске" not in [p[0] for p in atlas["32s"][index]["stops"]]
+   assert atlas["32s"][index]["line"]!=shape["line"]
+print("28 map pairs, stop order, both #32 variants OK")
