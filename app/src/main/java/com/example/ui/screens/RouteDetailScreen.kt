@@ -342,6 +342,7 @@ fun RouteDetailScreen(
                     TextButton(onClick={reminderTarget=PendingReminderTarget(first.stop,repository.minToHHMM(first.minute))}){Text("Нагадати про відправлення")}
                 }
                 if(bus.number=="3")Text("У джерелі суперечливі дані про суботні рейси. Уточніть рух у перевізника.")
+                if(bus.number=="4") Text("Через вул. Тараса Шевченка, Сільгосптехніку та центр. Без заїзду до стадіону «Локомотив». Час на проміжних зупинках орієнтовний.")
                 ServicePanel(repository,bus)
             }
             if(!hasDirectionRoutes && currentFallbackRoute==null) item { Text("На цю дату рейсів немає") }
