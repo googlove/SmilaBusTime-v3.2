@@ -82,6 +82,17 @@ fun RouteDetailScreen(
     var selectedDay by remember(bus.number) { mutableStateOf(ScheduleDay.TODAY) }
     maintainDate(selectedDay){selectedDay=it}
     var reminderTarget by remember { mutableStateOf<PendingReminderTarget?>(null) }
+    var mapTrip by remember(bus.number){ mutableStateOf<MapTrip?>(null) }
+    mapTrip?.let{selected->
+        androidx.compose.ui.window.Dialog(onDismissRequest={mapTrip=null},
+            properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)){
+            Surface(Modifier.fillMaxSize()){
+                MapPage(repository,selected,close={mapTrip=null},remind={name,time->
+                    mapTrip=null;reminderTarget=PendingReminderTarget(name,time)
+                }){mapTrip=null}
+            }
+        }
+    }
     var leadMinutes by remember { mutableIntStateOf(10) }
     var repeatWeekdays by remember { mutableStateOf(false) }
     var savedReminders by remember(bus.number) {
@@ -218,7 +229,9 @@ fun RouteDetailScreen(
                 if (!bus.mapIframeSrc.isNullOrBlank()) {
                     IconButton(
                         onClick = {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(bus.mapIframeSrc)))
+                            val first=currentFallbackRoute?.stops?.firstOrNull()?.name
+                            val index=bus.routes.flatMap{it.stops}.map{it.name}.distinct().indexOf(first)
+                            mapTrip=MapTrip(bus,selectedDay,if(currentDirData!=null)selectedDirectionIndex else index.coerceIn(0,1),null)
                         },
                         modifier = Modifier.testTag("detail_map_btn")
                     ) {
@@ -473,7 +486,7 @@ fun RouteDetailScreen(
                                 }
                             }
                             Text(
-                                text = "Натисніть на будь-який час, щоб створити нагадування",
+                                text = "Натисніть час, щоб побачити рейс на карті або додати нагадування",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -502,7 +515,7 @@ fun RouteDetailScreen(
                         hidePast=repository.prefs.getBoolean("hide",true),
                         alarms=savedReminders.filter{it.stopName==stop.name}.map{it.departureTime}.toSet(),
                         onTimeTap = { formatted ->
-                            reminderTarget = PendingReminderTarget(stop.name, formatted)
+                            mapTrip=MapTrip(bus,selectedDay,selectedDirectionIndex,repository.parseTimeStr(formatted)?.let{(it-stop.offsetMin+1440)%1440},stop.name)
                         }
                     )
                 }
@@ -524,7 +537,8 @@ fun RouteDetailScreen(
                         hidePast=repository.prefs.getBoolean("hide",true),
                         alarms=savedReminders.filter{it.stopName==stop.name}.map{it.departureTime}.toSet(),
                         onTimeTap = { formatted ->
-                            reminderTarget = PendingReminderTarget(repository.boardingStop(bus,stop.name,stop.times.first{repository.parseTimeStr(it)==repository.parseTimeStr(formatted)}),formatted)
+                            val dir=bus.routes.flatMap{it.stops}.map{it.name}.distinct().indexOf(stop.name).coerceIn(0,1)
+                            mapTrip=MapTrip(bus,selectedDay,dir,repository.parseTimeStr(formatted),stop.name)
                         }
                     )
                 }
@@ -746,7 +760,7 @@ private fun StopScheduleCard(
                         .clip(RoundedCornerShape(10.dp))
                         .background(bg)
                         .border(1.dp, borderCol, RoundedCornerShape(10.dp))
-                        .clickable(enabled=isUpcoming) { onTimeTap(timeText) }
+                        .clickable { onTimeTap(timeText) }
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                     contentAlignment = Alignment.Center
                 ) {

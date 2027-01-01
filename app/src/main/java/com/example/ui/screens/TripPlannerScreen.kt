@@ -58,16 +58,19 @@ fun TripPlannerScreen(
     }
 
     var mode by remember { mutableIntStateOf(0) }
-    var changes by remember { mutableIntStateOf(1) }
+    var changes by remember { mutableIntStateOf(2) }
+    var minimum by remember { mutableIntStateOf(5) }
+    var requireChange by remember { mutableStateOf(false) }
     var at by remember { mutableIntStateOf(960) }
     val minute=minuteNow(repository)
     val now=if(selectedDay==ScheduleDay.TODAY) minute else 0
     val after=if(mode==1) maxOf(at,now) else now
     val before=when(mode){2->at;3->at-30;else->1439}
     var order by remember { mutableIntStateOf(0) }
-    val results=remember(fromStop,toStop,selectedDay,after,before,changes,mode,order){
+    val results=remember(fromStop,toStop,selectedDay,after,before,changes,mode,order,minimum,requireChange){
         if(fromStop.isBlank() || toStop.isBlank() || allStops.none{repository.normalizeStop(it)==repository.normalizeStop(fromStop)} || allStops.none{repository.normalizeStop(it)==repository.normalizeStop(toStop)}) emptyList()
-        else repository.paths(fromStop,toStop,selectedDay,after,before,changes,mode>=2)
+        else repository.paths(fromStop,toStop,selectedDay,after,before,changes,mode>=2,minimum)
+            .filter{!requireChange || it.size>1}
             .distinctBy{it.map{leg->leg.bus to leg.start}}
             .let{ paths->when{
                 mode>=2 -> paths
@@ -76,8 +79,8 @@ fun TripPlannerScreen(
                 else -> paths
             } }
     }
-    val unknown=remember(fromStop,toStop,selectedDay,after,mode){
-        if(mode in 2..3 || fromStop.isBlank() || toStop.isBlank()) emptyList()
+    val unknown=remember(fromStop,toStop,selectedDay,after,mode,requireChange){
+        if(requireChange || mode in 2..3 || fromStop.isBlank() || toStop.isBlank()) emptyList()
         else repository.untimed(fromStop,toStop,selectedDay,after).let{if(mode==4)it.takeLast(1) else it}
     }
 
@@ -262,7 +265,15 @@ fun TripPlannerScreen(
                 }
             }
 
-            TimeOptions(repository,mode,at,changes,{mode=it},{at=it},{changes=it}){toStop="Ст. Т. Шевченка"}
+            TimeOptions(repository,mode,at,changes,{mode=it},{at=it},{changes=it;if(it==0)requireChange=false}){toStop="Ст. Т. Шевченка"}
+            if(changes>0){
+                Row(verticalAlignment=Alignment.CenterVertically){
+                    Checkbox(checked=requireChange,onCheckedChange={requireChange=it})
+                    Text("Лише поїздки з пересадкою")
+                }
+                Text("Мінімальний час на пересадку",style=MaterialTheme.typography.labelMedium)
+                Choices(listOf("5 хв","10 хв","15 хв","20 хв"),minimum/5-1){minimum=(it+1)*5}
+            }
             if(mode<2)Choices(listOf("Раніше прибуття","Менше оплат","Коротша поїздка"),order){order=it}
             PlaceButtons(repository,null){if(fromStop.isBlank())fromStop=it else toStop=it}
             if (recentTrips.isNotEmpty() && (fromStop.isBlank() || toStop.isBlank())) {
@@ -351,7 +362,7 @@ fun TripPlannerScreen(
                     }
                 }
                 items(if(mode==4) results.take(1) else results.take(30)) { path ->
-                    PathCard(path,repository,onSelectBus)
+                    PathCard(path,repository,onSelectBus,selectedDay)
                 }
                 items(unknown) { c ->
                     LiquidGlassCard(onClick={onSelectBus(c.bus)},contentPadding=PaddingValues(16.dp)){

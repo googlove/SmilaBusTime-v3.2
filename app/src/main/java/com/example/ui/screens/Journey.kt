@@ -61,7 +61,14 @@ fun TimeOptions(repo:BusRepository,mode:Int,at:Int,changes:Int,setMode:(Int)->Un
 }
 
 @Composable
-fun PathCard(path:List<Transit.Leg>,repo:BusRepository,open:(BusRoute)->Unit){
+fun PathCard(path:List<Transit.Leg>,repo:BusRepository,open:(BusRoute)->Unit,day:ScheduleDay){
+    var current by remember(path){mutableStateOf<MapTrip?>(null)}
+    current?.let{pick->
+        androidx.compose.ui.window.Dialog(onDismissRequest={current=null},
+            properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)){
+            Surface(Modifier.fillMaxSize()){MapPage(repo,pick,close={current=null}){current=null}}
+        }
+    }
     val start=path.first().start
     val end=path.last().end
     val buses=path.map{ leg->repo.getBusRoutes().first{it.number==leg.bus} }
@@ -69,7 +76,13 @@ fun PathCard(path:List<Transit.Leg>,repo:BusRepository,open:(BusRoute)->Unit){
         Text("${repo.minToHHMM(start)} → ${repo.minToHHMM(end)}   ·   ${repo.formatRide(end-start)}",style=MaterialTheme.typography.titleMedium)
         Text(if(buses.all{it.isUrban}) "За розкладом  ·  ${20*path.size} ₴" else buses.joinToString(" + "){it.fare})
         path.forEachIndexed { i,l ->
-            if(i>0) Text("Пересадка · ${l.start-path[i-1].end} хв",style=MaterialTheme.typography.labelMedium)
+            if(i>0) Text("Пересадка на «${l.from}» · ${l.start-path[i-1].end} хв",style=MaterialTheme.typography.labelMedium)
+            TextButton(onClick={
+                val dirs=repo.directions(buses[i])
+                val dir=dirs.indexOfFirst{it.name==l.dir}
+                val stop=dirs.getOrNull(dir)?.stops?.firstOrNull{it.name==l.from}
+                if(stop!=null)current=MapTrip(buses[i],day,dir,l.start-stop.offsetMin,l.from)
+            }){Text("На карті · №${l.bus}")}
             TextButton(onClick={open(buses[i])}){Text("№${l.bus}   ${repo.minToHHMM(l.start)}  ${l.from} → ${l.to}  ${repo.minToHHMM(l.end)}")}
         }
     }

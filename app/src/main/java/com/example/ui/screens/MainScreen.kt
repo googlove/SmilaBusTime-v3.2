@@ -127,6 +127,7 @@ fun MainScreen(
                                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
                                         RoutesScreen(
+                                        navigate={selectedBus=null;currentTab=it},
                                             repository = repository,
                                             isDarkTheme = isDarkTheme,
                                             onToggleTheme = onToggleTheme,
@@ -155,6 +156,7 @@ fun MainScreen(
                                 } else {
                                     // Medium (600-839dp): 2-column grid for foldables & small tablets
                                     RoutesScreen(
+                                        navigate={selectedBus=null;currentTab=it},
                                         repository = repository,
                                         isDarkTheme = isDarkTheme,
                                         onToggleTheme = onToggleTheme,
@@ -218,6 +220,7 @@ fun MainScreen(
                     when (currentTab) {
                         MainTab.ROUTES -> {
                             RoutesScreen(
+                                        navigate={selectedBus=null;currentTab=it},
                                 repository = repository,
                                 isDarkTheme = isDarkTheme,
                                 onToggleTheme = onToggleTheme,

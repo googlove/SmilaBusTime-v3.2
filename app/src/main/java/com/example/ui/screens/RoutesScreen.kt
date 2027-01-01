@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.material.icons.filled.Menu
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.clickable
@@ -49,6 +50,7 @@ enum class RouteFilter {
 
 @Composable
 fun RoutesScreen(
+    navigate:(MainTab)->Unit,
     repository: BusRepository,
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
@@ -137,13 +139,16 @@ fun RoutesScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Default.DirectionsBus,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp)
-                )
-
+                var menu by remember { mutableStateOf(false) }
+                Box {
+                    IconButton(onClick={menu=true}){Icon(Icons.Default.Menu,"Відкрити меню")}
+                    DropdownMenu(expanded=menu,onDismissRequest={menu=false}){
+                        listOf("Карта маршрутів" to MainTab.MAP,"Пошук з пересадками" to MainTab.PLANNER,
+                            "Табло зупинок" to MainTab.BOARD,"Налаштування" to MainTab.INFO).forEach{(label,tab)->
+                            DropdownMenuItem(text={Text(label)},onClick={menu=false;navigate(tab)})
+                        }
+                    }
+                }
                 Text(
                     text = "SmilaBusTime",
                     style = MaterialTheme.typography.titleLarge,
